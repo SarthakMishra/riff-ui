@@ -1,6 +1,6 @@
 # Theming
 
-Every Riff component reads a short list of CSS custom properties and falls back to system colours. Map those roles to your tokens once to theme everything.
+Style Riff components with CSS custom properties and @layer overrides.
 
 [Live preview and interactive docs](https://sarthakmishra.com/riff-ui/theming)
 
@@ -8,22 +8,20 @@ Every component reads the same short list of CSS custom properties. Define them 
 
 ## Properties
 
-| Property                   | Used for                             | Fallback          |
-| -------------------------- | ------------------------------------ | ----------------- |
-| `--color-foreground`       | Text and values                      | `CanvasText`      |
-| `--color-muted-foreground` | Labels, hints and secondary figures  | `GrayText`        |
-| `--color-background`       | Field and thumb surfaces             | `Canvas`          |
-| `--color-card`             | The receipt's surface                | `Canvas`          |
-| `--color-muted`            | Button fills inside fields           | `ButtonFace`      |
-| `--color-border`           | Card edges and dividers              | `GrayText`        |
-| `--color-input`            | Field and thumb borders              | `GrayText`        |
-| `--color-primary`          | Fills: the slider's share, the meter | `currentColor`    |
-| `--color-ring`             | Focus rings                          | `Highlight`       |
-| `--color-warning`          | A meter that is nearly full          | `--color-primary` |
-| `--color-fill-hover`       | Hover fills                          | `ButtonFace`      |
-| `--font-mono`              | The copy field's value               | `ui-monospace`    |
+| Property                     | Used for                                               | Fallback       |
+| ---------------------------- | ------------------------------------------------------ | -------------- |
+| `--color-foreground`         | Text, active links and current rows                    | `CanvasText`   |
+| `--color-muted-foreground`   | Secondary text, dates, captions and icons              | `GrayText`     |
+| `--color-background`         | Surfaces such as handles, labels and buttons           | `Canvas`       |
+| `--color-popover`            | The dock, its label and the search dialog              | `Canvas`       |
+| `--color-muted`              | Hover and selected fills, boards and frames            | `ButtonFace`   |
+| `--color-border`             | Edges, dividers and rails                              | `GrayText`     |
+| `--color-primary`            | Accents: the reading trail, the active date, the robot | `Highlight`    |
+| `--color-primary-foreground` | The robot's eyes                                       | `Canvas`       |
+| `--color-ring`               | Focus rings                                            | `Highlight`    |
+| `--font-mono`                | Keyboard hints                                         | `ui-monospace` |
 
-shadcn projects already define most of these names, so components installed there pick up the theme with no extra work.
+shadcn projects already define most of these names, so components installed there pick up the theme with no extra work. The video player keeps its own dark chrome so its controls stay legible over any frame.
 
 ## Map your tokens
 
@@ -34,9 +32,9 @@ If your tokens use other names, alias them once at the root:
   --color-foreground: var(--text-primary);
   --color-muted-foreground: var(--text-secondary);
   --color-background: var(--surface-0);
-  --color-card: var(--surface-1);
+  --color-popover: var(--surface-1);
+  --color-muted: var(--surface-2);
   --color-border: var(--line);
-  --color-input: var(--line-strong);
   --color-primary: var(--brand);
   --color-ring: var(--brand);
 }
@@ -47,7 +45,7 @@ For dark mode, change the values, not the names. `light-dark()` keeps both theme
 ```css
 :root {
   color-scheme: light dark;
-  --color-primary: light-dark(#1f6f5c, #6fd3b4);
+  --color-primary: light-dark(#ca3800, #ff6a2b);
 }
 ```
 
@@ -57,13 +55,13 @@ The rules live in `@layer components`. Any unlayered rule, or a rule in a later 
 
 ```css
 /* app.css, unlayered */
-.riff-quota-track {
-  height: 0.75rem;
+.riff-tree {
+  --riff-tree-indent: 1rem;
 }
 ```
 
-Because the files are yours, you can also edit them directly. Prefer the custom properties for colour, so a later reinstall keeps your theme.
+Many components expose their own `--riff-*` properties for sizes like this; each page's Usage section names them. Because the files are yours, you can also edit them directly. Prefer the custom properties for colour, so a later reinstall keeps your theme.
 
 ## Motion
 
-Components animate only to explain a change: the receipt's panel opens to its measured height, the copy button crossfades its label, a slider thumb settles when you let go. Each transition is under 300ms on a strong ease-out curve, and `prefers-reduced-motion` turns them off.
+Components animate to explain a change: a folder unfolds to its height, the reading trail follows the sections on screen, a new theme spreads from the toggle. Transitions stay short on a strong ease-out curve, and `prefers-reduced-motion` turns travel off.

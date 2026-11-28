@@ -1,6 +1,6 @@
 # Installation
 
-Set up Riff in a new React 19 project with Vite, Next.js or TanStack Start: create the app, initialise shadcn, add @riff and install your first component.
+Set up Riff in a new or existing React 19 project.
 
 [Live preview and interactive docs](https://sarthakmishra.com/riff-ui/installation)
 
@@ -44,35 +44,21 @@ Add the `@riff` registry to the new `components.json`:
 
 ## Add components
 
-Install one or several at once. The CLI adds UI SDK the first time.
+Install one or several at once. The CLI adds each component's npm dependencies, such as UI SDK, the first time.
 
 ```sh
-npx shadcn@latest add @riff/allocation-slider @riff/copy-field
+npx shadcn@latest add @riff/table-of-contents @riff/steps
 ```
 
 Then import them from your UI folder:
 
 ```tsx
-import { AllocationSlider } from '@/components/ui/allocation-slider';
-import { CopyField } from '@/components/ui/copy-field';
+import { TableOfContents } from '@/components/ui/table-of-contents';
+import { Step, Steps } from '@/components/ui/steps';
 ```
 
 Each component imports its own stylesheet, so there is nothing to add to your global CSS. To match your brand, map the [theme properties](./theming.md) to your tokens.
 
-## Set up your agent
-
-If you build with Claude Code, Codex, Cursor or opencode, add the [agent skill](./agents.md) and, optionally, the [MCP server](./agents/mcp.md) now. The skill is a single Markdown file:
-
-```sh
-npx shadcn@latest add @riff/riff-skill
-```
-
 ## Without the CLI
 
-You don't need shadcn at all. Install UI SDK:
-
-```sh
-npm install @ui-sdk/react @ui-sdk/core
-```
-
-Then copy a component's two files from the **Manual** section of its page, or from the [GitHub repository](https://github.com/SarthakMishra/riff-ui), into your project. Keep the `.css` file beside the `.tsx`, since the component imports it by relative path, and keep the license header.
+You don't need shadcn at all. Copy a component's two files from the **Manual** section of its page, or from the [GitHub repository](https://github.com/SarthakMishra/riff-ui), into your project. Keep the `.css` file beside the `.tsx`, since the component imports it by relative path. If its Manual section lists a package to install, such as UI SDK, install that too.

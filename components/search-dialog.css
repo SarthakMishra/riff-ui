@@ -1,0 +1,268 @@
+/* Host roles first, system colours after: the component reads your theme
+   when it has these properties and stays legible when it does not. */
+@layer components {
+  .riff-search-trigger {
+    display: inline-flex;
+    min-width: 18rem;
+    height: 2.75rem;
+    align-items: center;
+    gap: 0.625rem;
+    border: 1px solid var(--color-border, ButtonBorder);
+    border-radius: 999px;
+    padding: 0 0.625rem 0 1rem;
+    background-color: var(--color-background, Field);
+    color: var(--color-muted-foreground, GrayText);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1);
+    &:focus-visible {
+      outline: 2px solid var(--color-ring, Highlight);
+      outline-offset: 2px;
+    }
+  }
+  /* One keycap per key. */
+  .riff-search-trigger-keys {
+    display: inline-flex;
+    margin-inline-start: auto;
+    gap: 0.25rem;
+    & > kbd {
+      display: inline-grid;
+      min-width: 1.5rem;
+      height: 1.5rem;
+      place-items: center;
+      border: 1px solid var(--color-border, ButtonBorder);
+      border-radius: 0.375rem;
+      padding-inline: 0.375rem;
+      background-color: var(--color-muted, ButtonFace);
+      color: var(--color-muted-foreground, GrayText);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1;
+    }
+  }
+  .riff-search-icon {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+  .riff-search-backdrop {
+    position: fixed;
+    z-index: 50;
+    inset: 0;
+    background-color: rgb(0 0 0 / 50%);
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+  }
+  .riff-search-panel {
+    position: fixed;
+    z-index: 50;
+    top: min(12dvh, 6rem);
+    left: 50%;
+    display: flex;
+    width: min(40rem, calc(100% - 2rem));
+    max-height: min(34rem, calc(100dvh - 2 * min(12dvh, 6rem)));
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-border, CanvasText);
+    border-radius: 1rem;
+    background-color: var(--color-popover, Canvas);
+    box-shadow: 0 24px 64px rgb(0 0 0 / 24%);
+    color: var(--color-foreground, CanvasText);
+    translate: -50% 0;
+    transition:
+      opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      translate 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      scale 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      translate: -50% 0.5rem;
+      scale: 0.98;
+    }
+    &:focus-visible {
+      outline: none;
+    }
+  }
+  .riff-search-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .riff-search-header {
+    border-bottom: 1px solid var(--color-border, GrayText);
+  }
+  .riff-search-field {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0 0.75rem 0 1rem;
+    color: var(--color-muted-foreground, GrayText);
+  }
+  .riff-search-input {
+    min-width: 0;
+    height: 3.25rem;
+    flex: 1;
+    border: 0;
+    background: none;
+    color: var(--color-foreground, CanvasText);
+    font: inherit;
+    /* 16px keeps iOS from zooming the field. */
+    font-size: 1rem;
+    outline: none;
+    &::placeholder {
+      color: var(--color-muted-foreground, GrayText);
+    }
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+  .riff-search-close {
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    &:focus-visible {
+      border-radius: 0.25rem;
+      outline: 2px solid var(--color-ring, Highlight);
+    }
+  }
+  .riff-search-results {
+    min-height: 6rem;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem;
+    scroll-padding-block: 2rem 0.5rem;
+  }
+  .riff-search-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 2rem 1rem;
+    color: var(--color-muted-foreground, GrayText);
+    font-size: 0.875rem;
+    text-align: center;
+    & > p {
+      margin: 0;
+    }
+  }
+  .riff-search-retry {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    background-color: var(--color-foreground, ButtonText);
+    color: var(--color-background, ButtonFace);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .riff-search-group {
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.25rem;
+    color: var(--color-muted-foreground, GrayText);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .riff-search-result {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+    &[aria-selected='true'] {
+      background-color: var(--color-muted, Highlight);
+    }
+  }
+  .riff-search-thumb {
+    width: 4rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: 0.375rem;
+    background-color: var(--color-muted, ButtonFace);
+    object-fit: cover;
+  }
+  .riff-search-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+  .riff-search-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .riff-search-excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--color-muted-foreground, GrayText);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    & mark {
+      background: none;
+      color: var(--color-foreground, CanvasText);
+      font-weight: 600;
+    }
+  }
+  .riff-search-footer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-top: 1px solid var(--color-border, GrayText);
+    padding: 0.625rem 1rem;
+    color: var(--color-muted-foreground, GrayText);
+    font-size: 0.75rem;
+    & > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+  }
+  .riff-search-panel kbd {
+    border-radius: 0.25rem;
+    padding: 0.0625rem 0.375rem;
+    background-color: var(--color-muted, ButtonFace);
+    color: var(--color-muted-foreground, GrayText);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.75rem;
+  }
+  .riff-search-count {
+    margin-inline-start: auto;
+  }
+  @media (hover: hover) {
+    .riff-search-trigger:hover {
+      background-color: var(--color-muted, ButtonFace);
+    }
+  }
+  @media (max-width: 39.999rem) {
+    .riff-search-footer > span:not(.riff-search-count) {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .riff-search-trigger,
+    .riff-search-backdrop,
+    .riff-search-panel {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .riff-search-result[aria-selected='true'] {
+      outline: 1px solid Highlight;
+    }
+    .riff-search-input:focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}

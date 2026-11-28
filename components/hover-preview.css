@@ -1,0 +1,139 @@
+/* Host roles first, system colours after: the component reads your theme
+   when it has these properties and stays legible when it does not. */
+@layer components {
+  .riff-hover-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .riff-hover-row {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 1rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--color-foreground, CanvasText);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1);
+    &:focus-visible {
+      outline: 2px solid var(--color-ring, Highlight);
+      outline-offset: -2px;
+    }
+  }
+  .riff-hover-title {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .riff-hover-meta {
+    flex: none;
+    color: var(--color-muted-foreground, GrayText);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (hover: hover) {
+    .riff-hover-row:hover {
+      background-color: var(--color-muted, ButtonFace);
+    }
+  }
+
+  /* The floating card. Its frame is moved by script every frame; the inner
+     card owns the enter and exit so the two transforms never compete. */
+  .riff-hover-card {
+    position: fixed;
+    z-index: 50;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+  .riff-hover-frame {
+    position: relative;
+    width: var(--riff-hover-width, 18rem);
+    overflow: hidden;
+    border: 1px solid var(--color-border, GrayText);
+    border-radius: 0.75rem;
+    aspect-ratio: 16 / 10;
+    background-color: var(--color-muted, Canvas);
+    box-shadow: 0 20px 40px rgb(0 0 0 / 18%);
+    opacity: 0;
+    scale: 0.9;
+    transform-origin: left center;
+    transition:
+      opacity 150ms cubic-bezier(0, 0, 0.2, 1),
+      scale 150ms cubic-bezier(0, 0, 0.2, 1);
+    .riff-hover-card[data-side='left'] & {
+      transform-origin: right center;
+    }
+    .riff-hover-card[data-visible] & {
+      opacity: 1;
+      scale: 1;
+      transition-duration: 200ms;
+    }
+  }
+  /* Images wait above or below the active one and slide in from the side
+     the pointer came from; blur hides the crossfade's double exposure. */
+  .riff-hover-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    filter: blur(6px);
+    transition:
+      opacity 200ms cubic-bezier(0, 0, 0.2, 1),
+      translate 300ms cubic-bezier(0, 0, 0.2, 1),
+      filter 200ms cubic-bezier(0, 0, 0.2, 1);
+    &[data-position='before'] {
+      translate: 0 -14%;
+    }
+    &[data-position='after'] {
+      translate: 0 14%;
+    }
+    &[data-position='active'] {
+      opacity: 1;
+      filter: none;
+    }
+  }
+  .riff-hover-mesh {
+    background-color: color-mix(in oklch, var(--riff-hover-a) 25%, Canvas);
+    background-image:
+      radial-gradient(
+        at var(--riff-hover-1),
+        var(--riff-hover-a) 0,
+        transparent 55%
+      ),
+      radial-gradient(
+        at var(--riff-hover-2),
+        var(--riff-hover-b) 0,
+        transparent 55%
+      ),
+      radial-gradient(
+        at var(--riff-hover-3),
+        var(--riff-hover-c) 0,
+        transparent 55%
+      );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .riff-hover-row {
+      transition: none;
+    }
+    .riff-hover-frame,
+    .riff-hover-card[data-visible] .riff-hover-frame {
+      scale: 1;
+    }
+    .riff-hover-image {
+      filter: none;
+      &[data-position='before'],
+      &[data-position='after'] {
+        translate: none;
+      }
+    }
+  }
+}

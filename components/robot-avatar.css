@@ -1,0 +1,68 @@
+/* Host roles first, system colours after: the component reads your theme
+   when it has these properties and stays legible when it does not. */
+@layer components {
+  /* Set --riff-robot-size to place it; 7.25rem by default. */
+  .riff-robot {
+    position: relative;
+    width: var(--riff-robot-size, 7.25rem);
+    height: var(--riff-robot-size, 7.25rem);
+    flex-shrink: 0;
+  }
+  .riff-robot-button {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    background: transparent;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    &:focus-visible {
+      outline: 2px solid var(--color-ring, Highlight);
+      outline-offset: 4px;
+    }
+    &[data-pressed='true'] {
+      cursor: grabbing;
+    }
+    & svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+  }
+  .riff-robot-shell {
+    fill: var(--color-primary, CanvasText);
+  }
+  .riff-robot-eye {
+    fill: var(--color-primary-foreground, Canvas);
+  }
+  .riff-robot-shell,
+  .riff-robot-eye {
+    transition: fill 300ms ease;
+  }
+  .riff-robot-help {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .riff-robot-shell,
+    .riff-robot-eye {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .riff-robot-shell {
+      fill: CanvasText;
+    }
+    .riff-robot-eye {
+      fill: Canvas;
+    }
+  }
+}

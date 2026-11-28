@@ -1,0 +1,115 @@
+/* Host roles first, system colours after: the component reads your theme
+   when it has these properties and stays legible when it does not. */
+@layer components {
+  .riff-compare {
+    --riff-compare-edge: color-mix(
+      in srgb,
+      var(--color-border, GrayText),
+      var(--color-background, Canvas)
+    );
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    margin: 0;
+  }
+  /* The stage draws its own hairline and clips the images inside it. A
+     hairline laid over the images would share their antialiased corner
+     curve, and the images would bleed through it; here only the stage's
+     background shows at the images' edge, so it matches the hairline. */
+  .riff-compare-stage {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--riff-compare-edge);
+    border-radius: 0.75rem;
+    background-color: var(--riff-compare-edge);
+    user-select: none;
+    touch-action: pan-y;
+    cursor: ew-resize;
+  }
+  .riff-compare-image {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .riff-compare-label {
+    position: absolute;
+    z-index: 2;
+    top: 1rem;
+    border: 1px solid var(--riff-compare-edge);
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    background-color: var(--color-background, Canvas);
+    color: var(--color-foreground, CanvasText);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    pointer-events: none;
+    transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    &[data-side='before'] {
+      left: 1rem;
+    }
+    &[data-side='after'] {
+      right: 1rem;
+    }
+    &[data-faded] {
+      opacity: 0;
+    }
+  }
+  /* A 2px bar in the page colour, with a round handle at its middle. */
+  .riff-compare-divider {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    translate: -50% 0;
+    background-color: var(--color-background, Canvas);
+    pointer-events: none;
+  }
+  .riff-compare-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid var(--riff-compare-edge);
+    border-radius: 999px;
+    background-color: var(--color-background, Canvas);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+    color: var(--color-foreground, CanvasText);
+    translate: -50% -50%;
+    pointer-events: auto;
+    outline: none;
+    &:focus-visible {
+      box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--color-ring, Highlight) 50%, transparent);
+    }
+    & > svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+  .riff-compare-caption {
+    color: var(--color-muted-foreground, GrayText);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .riff-compare-label {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .riff-compare-handle:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+}

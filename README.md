@@ -1,17 +1,15 @@
 # Riff
 
-Standalone React components built on [UI SDK](https://www.npmjs.com/package/@ui-sdk/react).
+Beautifully designed React components with satisfying microinteractions.
 
-Riff is not a full-application design system. Each component solves one specific UI problem properly, with accessible keyboard and screen reader behaviour, forced-colour and reduced-motion support, and small tactile details, and installs as source files you own.
-
-[Live demos and interactive docs](https://sarthakmishra.com/riff-ui) · [Quickstart](docs/quickstart.md) · [Installation](docs/installation.md) · [Theming](docs/theming.md) · [Agent skill](docs/agents.md) · [MCP server](docs/agents/mcp.md)
+[Live demos and interactive docs](https://sarthakmishra.com/riff-ui) · [Introduction](docs/index.md) · [Installation](docs/installation.md) · [Theming](docs/theming.md)
 
 ## Quickstart
 
 Install directly from this GitHub repository with the [shadcn CLI](https://ui.shadcn.com/docs/cli):
 
 ```sh
-npx shadcn@latest add SarthakMishra/riff-ui/quota-meter
+npx shadcn@latest add SarthakMishra/riff-ui/file-tree
 ```
 
 Or register the `@riff` namespace once in `components.json`:
@@ -25,34 +23,28 @@ Or register the `@riff` namespace once in `components.json`:
 ```
 
 ```sh
-npx shadcn@latest add @riff/quota-meter
+npx shadcn@latest add @riff/file-tree
 ```
 
 Each component writes a `.tsx` file and a scoped `.css` file (`@layer components`, `riff-*` classes) that reads [custom properties](docs/theming.md) with system-colour fallbacks.
 
 ## Components
 
-| Component | Category | Description | Source | Live |
-| --- | --- | --- | --- | --- |
-| [Button](docs/components/button.md) | Actions | Run an action and stay pending until it finishes, whether it is a click handler or the form it submits. | [tsx](components/button.tsx) · [css](components/button.css) | [Preview](https://sarthakmishra.com/riff-ui/components/button) |
-| [Copy field](docs/components/copy-field.md) | Actions | Copy a read-only value in one press, or select it by hand when clipboard access is unavailable. | [tsx](components/copy-field.tsx) · [css](components/copy-field.css) | [Preview](https://sarthakmishra.com/riff-ui/components/copy-field) |
-| [Text field](docs/components/text-field.md) | Inputs | A labelled line of text with a hint and a validation message that appears beside it after the first submit. | [tsx](components/text-field.tsx) · [css](components/text-field.css) | [Preview](https://sarthakmishra.com/riff-ui/components/text-field) |
-| [Password reveal](docs/components/password-reveal.md) | Inputs | Check what you typed without losing the caret, with a Caps Lock warning and a field that hides itself on submit. | [tsx](components/password-reveal.tsx) · [css](components/password-reveal.css) | [Preview](https://sarthakmishra.com/riff-ui/components/password-reveal) |
-| [Allocation slider](docs/components/allocation-slider.md) | Inputs | Divide a fixed budget between two buckets. Moving one share gives the remainder to the other. | [tsx](components/allocation-slider.tsx) · [css](components/allocation-slider.css) | [Preview](https://sarthakmishra.com/riff-ui/components/allocation-slider) |
-| [Quota meter](docs/components/quota-meter.md) | Data display | Show how much of an allowance is spoken for, with a segmented track and the original units beside it. | [tsx](components/quota-meter.tsx) · [css](components/quota-meter.css) | [Preview](https://sarthakmishra.com/riff-ui/components/quota-meter) |
-| [Receipt details](docs/components/receipt-details.md) | Data display | Keep an order's total in view, and open the receipt to check the line items, taxes and fees behind it. | [tsx](components/receipt-details.tsx) · [css](components/receipt-details.css) | [Preview](https://sarthakmishra.com/riff-ui/components/receipt-details) |
-| [Sign-in form](docs/components/sign-in-form.md) | Authentication | A sign-in card with email and password, links to reset or sign up, and a submit button that waits for the action. | [tsx](components/sign-in-form.tsx) · [css](components/sign-in-form.css) | [Preview](https://sarthakmishra.com/riff-ui/components/sign-in-form) |
-| [Plan usage](docs/components/plan-usage.md) | Billing | A plan's allowances as segmented meters under its name and renewal date, with an upgrade action that waits for checkout to open. | [tsx](components/plan-usage.tsx) · [css](components/plan-usage.css) | [Preview](https://sarthakmishra.com/riff-ui/components/plan-usage) |
-| [Order summary](docs/components/order-summary.md) | Billing | A checkout's last step: the total with its receipt one press away, a promo code field, and a pay button that can't charge twice. | [tsx](components/order-summary.tsx) · [css](components/order-summary.css) | [Preview](https://sarthakmishra.com/riff-ui/components/order-summary) |
-| [Invite teammates](docs/components/invite-team.md) | Team | Invite teammates by email or with a link to copy, with the seats left on the plan in view so nobody invites past its limit. | [tsx](components/invite-team.tsx) · [css](components/invite-team.css) | [Preview](https://sarthakmishra.com/riff-ui/components/invite-team) |
-
-## Agent skill
-
-Install the [Riff agent skill](skills/riff/SKILL.md) so Claude Code, Codex, Cursor and other coding agents know which Riff component fits a job, how to theme it, and what to verify:
-
-```sh
-npx shadcn@latest add SarthakMishra/riff-ui/riff-skill
-```
+| Component | Description | Source | Live |
+| --- | --- | --- | --- |
+| [Table of contents](docs/components/table-of-contents.md) | Section links on an angled rail that highlights the sections on screen. | [tsx](components/table-of-contents.tsx) · [css](components/table-of-contents.css) | [Preview](https://sarthakmishra.com/riff-ui/components/table-of-contents) |
+| [Mermaid diagram](docs/components/mermaid-diagram.md) | Renders Mermaid code as a themeable SVG on a scrollable dot-grid board. | [tsx](components/mermaid-diagram.tsx) · [css](components/mermaid-diagram.css) | [Preview](https://sarthakmishra.com/riff-ui/components/mermaid-diagram) |
+| [Before/after](docs/components/before-after.md) | Compare two images by dragging a divider, with keyboard support. | [tsx](components/before-after.tsx) · [css](components/before-after.css) | [Preview](https://sarthakmishra.com/riff-ui/components/before-after) |
+| [Steps](docs/components/steps.md) | Numbered steps joined by a rail that fades out at the end. | [tsx](components/steps.tsx) · [css](components/steps.css) | [Preview](https://sarthakmishra.com/riff-ui/components/steps) |
+| [Timeline](docs/components/timeline.md) | Dated entries on a rail that highlights the entry being read. | [tsx](components/timeline.tsx) · [css](components/timeline.css) | [Preview](https://sarthakmishra.com/riff-ui/components/timeline) |
+| [Dock](docs/components/dock.md) | Horizontal app dock with magnification, a gliding label and a launch bounce. | [tsx](components/dock.tsx) · [css](components/dock.css) | [Preview](https://sarthakmishra.com/riff-ui/components/dock) |
+| [Search dialog](docs/components/search-dialog.md) | Command-K dialog that searches a Pagefind index, with keyboard navigation. | [tsx](components/search-dialog.tsx) · [css](components/search-dialog.css) | [Preview](https://sarthakmishra.com/riff-ui/components/search-dialog) |
+| [Video player](docs/components/video-player.md) | Video with custom controls, a seek preview, captions, speeds and shortcuts. | [tsx](components/video-player.tsx) · [css](components/video-player.css) | [Preview](https://sarthakmishra.com/riff-ui/components/video-player) |
+| [Carousel](docs/components/carousel.md) | Looping image carousel with arrows, dots, swipe and per-slide captions. | [tsx](components/carousel.tsx) · [css](components/carousel.css) | [Preview](https://sarthakmishra.com/riff-ui/components/carousel) |
+| [Hover preview](docs/components/hover-preview.md) | List whose rows show a floating image card that trails the cursor. | [tsx](components/hover-preview.tsx) · [css](components/hover-preview.css) | [Preview](https://sarthakmishra.com/riff-ui/components/hover-preview) |
+| [Robot avatar](docs/components/robot-avatar.md) | Robot face that watches the pointer, blinks, dozes and reacts to presses. | [tsx](components/robot-avatar.tsx) · [css](components/robot-avatar.css) | [Preview](https://sarthakmishra.com/riff-ui/components/robot-avatar) |
+| [Dot rings](docs/components/dot-rings.md) | Concentric rings of dots that shrink away from the cursor and ease back. | [tsx](components/dot-rings.tsx) · [css](components/dot-rings.css) | [Preview](https://sarthakmishra.com/riff-ui/components/dot-rings) |
+| [File tree](docs/components/file-tree.md) | Composable, nestable file tree whose folders unfold and fold smoothly. | [tsx](components/file-tree.tsx) · [css](components/file-tree.css) | [Preview](https://sarthakmishra.com/riff-ui/components/file-tree) |
 
 ## License
 

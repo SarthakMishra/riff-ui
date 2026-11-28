@@ -1,0 +1,164 @@
+/* Host roles first, system colours after: the component reads your theme
+   when it has these properties and stays legible when it does not. 44px
+   slots hold 32px artwork with 2px between them. */
+@layer components {
+  .riff-dock {
+    --riff-dock-slot: 2.75rem;
+    --riff-dock-art: 2rem;
+    --riff-dock-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    border: 1px solid var(--color-border, GrayText);
+    border-radius: 1.125rem;
+    padding: 0.375rem 0.375rem 0.5rem;
+    background-color: color-mix(
+      in srgb,
+      var(--color-popover, Canvas) 85%,
+      transparent
+    );
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 6%),
+      0 8px 24px rgb(0 0 0 / 10%);
+    color: var(--color-foreground, CanvasText);
+    backdrop-filter: blur(12px);
+  }
+  .riff-dock-list {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .riff-dock-item {
+    position: relative;
+    flex: none;
+    width: var(--riff-dock-slot);
+    height: var(--riff-dock-slot);
+  }
+  .riff-dock-separator {
+    flex: none;
+    width: 1px;
+    height: var(--riff-dock-art);
+    margin: auto 0.375rem;
+    background-color: var(--color-border, GrayText);
+  }
+  /* Targets swell upward from the slot's base (scale, written by the
+     magnification); the bounce translates the artwork inside. */
+  .riff-dock-target {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    border: 0;
+    border-radius: 0.75rem;
+    padding: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transform-origin: bottom center;
+    transition: scale 150ms var(--riff-dock-ease);
+    &:focus-visible {
+      outline: 2px solid var(--color-ring, Highlight);
+      outline-offset: -2px;
+    }
+    &:active:not(:focus-visible) > .riff-dock-icon {
+      scale: 0.96;
+    }
+    .riff-dock-list[data-keyboard] & {
+      transition: none;
+    }
+  }
+  .riff-dock-icon {
+    display: grid;
+    width: var(--riff-dock-art);
+    height: var(--riff-dock-art);
+    place-items: center;
+    transition: scale 150ms var(--riff-dock-ease);
+    & > :is(img, svg) {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+  /* The current item's dot, below its slot. */
+  .riff-dock-dot {
+    position: absolute;
+    bottom: -0.3125rem;
+    left: calc(50% - 2px);
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: currentColor;
+    pointer-events: none;
+  }
+  /* One arrowless pill above the dock, centred on its item; it fades in,
+     then glides between items. */
+  .riff-dock-label {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(100% + 0.5rem);
+    left: 0;
+    border: 1px solid var(--color-border, GrayText);
+    border-radius: 999px;
+    padding: 0.25rem 0.625rem;
+    background-color: var(--color-popover, Canvas);
+    color: var(--color-foreground, CanvasText);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateX(calc(var(--riff-dock-label-x) - 50%));
+    transition:
+      opacity 125ms var(--riff-dock-ease),
+      scale 125ms var(--riff-dock-ease);
+    @starting-style {
+      opacity: 0;
+      scale: 0.97;
+    }
+    /* A bouncing item's label returns once it lands. */
+    &[data-hidden] {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .riff-dock-label[data-glide] {
+      transition:
+        opacity 125ms var(--riff-dock-ease),
+        scale 125ms var(--riff-dock-ease),
+        transform 200ms var(--riff-dock-ease);
+    }
+    /* Each hop rises half the artwork over 650ms on a gravity curve. */
+    .riff-dock-item[data-bouncing] .riff-dock-icon {
+      animation: riff-dock-bounce 650ms infinite;
+    }
+  }
+  @keyframes riff-dock-bounce {
+    0% {
+      translate: 0;
+      animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    50% {
+      translate: 0 calc(var(--riff-dock-art) * -0.5);
+      animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+    }
+    100% {
+      translate: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .riff-dock-target,
+    .riff-dock-icon,
+    .riff-dock-label {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .riff-dock-dot {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

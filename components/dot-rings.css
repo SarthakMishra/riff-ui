@@ -1,0 +1,32 @@
+/* Host roles first, system colours after: the component reads your theme
+   when it has these properties and stays legible when it does not. The box
+   fills its container (give it a height); the pattern keeps its pixel size,
+   centred, and fades out past the first ring. */
+@layer components {
+  .riff-rings {
+    position: relative;
+    display: grid;
+    min-height: 12rem;
+    overflow: hidden;
+    place-items: center;
+    mask-image: radial-gradient(
+      circle,
+      black var(--riff-rings-clear),
+      transparent var(--riff-rings-fade)
+    );
+  }
+  .riff-rings-dots {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--riff-rings-reach) * 2);
+    max-width: none;
+    height: auto;
+    fill: var(--riff-rings-color, var(--color-foreground, CanvasText));
+    opacity: var(--riff-rings-opacity, 0.15);
+    translate: -50% -50%;
+  }
+  .riff-rings-centre {
+    position: relative;
+  }
+}

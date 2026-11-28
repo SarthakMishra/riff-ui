@@ -4,24 +4,150 @@
   "homepage": "https://sarthakmishra.com/riff-ui",
   "items": [
     {
-      "name": "button",
+      "name": "table-of-contents",
       "type": "registry:ui",
-      "title": "Button",
-      "description": "Run an action and stay pending until it finishes, whether it is a click handler or the form it submits.",
-      "categories": [
-        "actions"
+      "title": "Table of contents",
+      "description": "Section links on an angled rail that highlights the sections on screen.",
+      "files": [
+        {
+          "path": "components/table-of-contents.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/table-of-contents.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "LICENSE",
+          "type": "registry:file",
+          "target": "licenses/riff-ui.txt"
+        }
+      ]
+    },
+    {
+      "name": "mermaid-diagram",
+      "type": "registry:ui",
+      "title": "Mermaid diagram",
+      "description": "Renders Mermaid code as a themeable SVG on a scrollable dot-grid board.",
+      "dependencies": [
+        "beautiful-mermaid@1.1.3"
       ],
+      "files": [
+        {
+          "path": "components/mermaid-diagram.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/mermaid-diagram.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "LICENSE",
+          "type": "registry:file",
+          "target": "licenses/riff-ui.txt"
+        }
+      ]
+    },
+    {
+      "name": "before-after",
+      "type": "registry:ui",
+      "title": "Before/after",
+      "description": "Compare two images by dragging a divider, with keyboard support.",
+      "files": [
+        {
+          "path": "components/before-after.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/before-after.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "LICENSE",
+          "type": "registry:file",
+          "target": "licenses/riff-ui.txt"
+        }
+      ]
+    },
+    {
+      "name": "steps",
+      "type": "registry:ui",
+      "title": "Steps",
+      "description": "Numbered steps joined by a rail that fades out at the end.",
+      "files": [
+        {
+          "path": "components/steps.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/steps.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "LICENSE",
+          "type": "registry:file",
+          "target": "licenses/riff-ui.txt"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "Dated entries on a rail that highlights the entry being read.",
+      "files": [
+        {
+          "path": "components/timeline.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/timeline.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "LICENSE",
+          "type": "registry:file",
+          "target": "licenses/riff-ui.txt"
+        }
+      ]
+    },
+    {
+      "name": "dock",
+      "type": "registry:ui",
+      "title": "Dock",
+      "description": "Horizontal app dock with magnification, a gliding label and a launch bounce.",
+      "files": [
+        {
+          "path": "components/dock.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/dock.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "LICENSE",
+          "type": "registry:file",
+          "target": "licenses/riff-ui.txt"
+        }
+      ]
+    },
+    {
+      "name": "search-dialog",
+      "type": "registry:ui",
+      "title": "Search dialog",
+      "description": "Command-K dialog that searches a Pagefind index, with keyboard navigation.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.13",
         "@ui-sdk/core@0.1.0-beta.13"
       ],
       "files": [
         {
-          "path": "components/button.tsx",
+          "path": "components/search-dialog.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "components/button.css",
+          "path": "components/search-dialog.css",
           "type": "registry:ui"
         },
         {
@@ -32,24 +158,21 @@
       ]
     },
     {
-      "name": "copy-field",
+      "name": "video-player",
       "type": "registry:ui",
-      "title": "Copy field",
-      "description": "Copy a read-only value in one press, or select it by hand when clipboard access is unavailable.",
-      "categories": [
-        "actions"
-      ],
+      "title": "Video player",
+      "description": "Video with custom controls, a seek preview, captions, speeds and shortcuts.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.13",
         "@ui-sdk/core@0.1.0-beta.13"
       ],
       "files": [
         {
-          "path": "components/copy-field.tsx",
+          "path": "components/video-player.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "components/copy-field.css",
+          "path": "components/video-player.css",
           "type": "registry:ui"
         },
         {
@@ -60,24 +183,17 @@
       ]
     },
     {
-      "name": "text-field",
+      "name": "carousel",
       "type": "registry:ui",
-      "title": "Text field",
-      "description": "A labelled line of text with a hint and a validation message that appears beside it after the first submit.",
-      "categories": [
-        "inputs"
-      ],
-      "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.13",
-        "@ui-sdk/core@0.1.0-beta.13"
-      ],
+      "title": "Carousel",
+      "description": "Looping image carousel with arrows, dots, swipe and per-slide captions.",
       "files": [
         {
-          "path": "components/text-field.tsx",
+          "path": "components/carousel.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "components/text-field.css",
+          "path": "components/carousel.css",
           "type": "registry:ui"
         },
         {
@@ -88,24 +204,17 @@
       ]
     },
     {
-      "name": "password-reveal",
+      "name": "hover-preview",
       "type": "registry:ui",
-      "title": "Password reveal",
-      "description": "Check what you typed without losing the caret, with a Caps Lock warning and a field that hides itself on submit.",
-      "categories": [
-        "inputs"
-      ],
-      "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.13",
-        "@ui-sdk/core@0.1.0-beta.13"
-      ],
+      "title": "Hover preview",
+      "description": "List whose rows show a floating image card that trails the cursor.",
       "files": [
         {
-          "path": "components/password-reveal.tsx",
+          "path": "components/hover-preview.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "components/password-reveal.css",
+          "path": "components/hover-preview.css",
           "type": "registry:ui"
         },
         {
@@ -116,24 +225,17 @@
       ]
     },
     {
-      "name": "allocation-slider",
+      "name": "robot-avatar",
       "type": "registry:ui",
-      "title": "Allocation slider",
-      "description": "Divide a fixed budget between two buckets. Moving one share gives the remainder to the other.",
-      "categories": [
-        "inputs"
-      ],
-      "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.13",
-        "@ui-sdk/core@0.1.0-beta.13"
-      ],
+      "title": "Robot avatar",
+      "description": "Robot face that watches the pointer, blinks, dozes and reacts to presses.",
       "files": [
         {
-          "path": "components/allocation-slider.tsx",
+          "path": "components/robot-avatar.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "components/allocation-slider.css",
+          "path": "components/robot-avatar.css",
           "type": "registry:ui"
         },
         {
@@ -144,24 +246,17 @@
       ]
     },
     {
-      "name": "quota-meter",
+      "name": "dot-rings",
       "type": "registry:ui",
-      "title": "Quota meter",
-      "description": "Show how much of an allowance is spoken for, with a segmented track and the original units beside it.",
-      "categories": [
-        "data display"
-      ],
-      "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.13",
-        "@ui-sdk/core@0.1.0-beta.13"
-      ],
+      "title": "Dot rings",
+      "description": "Concentric rings of dots that shrink away from the cursor and ease back.",
       "files": [
         {
-          "path": "components/quota-meter.tsx",
+          "path": "components/dot-rings.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "components/quota-meter.css",
+          "path": "components/dot-rings.css",
           "type": "registry:ui"
         },
         {
@@ -172,164 +267,23 @@
       ]
     },
     {
-      "name": "receipt-details",
+      "name": "file-tree",
       "type": "registry:ui",
-      "title": "Receipt details",
-      "description": "Keep an order's total in view, and open the receipt to check the line items, taxes and fees behind it.",
-      "categories": [
-        "data display"
-      ],
-      "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.13",
-        "@ui-sdk/core@0.1.0-beta.13"
-      ],
+      "title": "File tree",
+      "description": "Composable, nestable file tree whose folders unfold and fold smoothly.",
       "files": [
         {
-          "path": "components/receipt-details.tsx",
+          "path": "components/file-tree.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "components/receipt-details.css",
+          "path": "components/file-tree.css",
           "type": "registry:ui"
         },
         {
           "path": "LICENSE",
           "type": "registry:file",
           "target": "licenses/riff-ui.txt"
-        }
-      ]
-    },
-    {
-      "name": "sign-in-form",
-      "type": "registry:ui",
-      "title": "Sign-in form",
-      "description": "A sign-in card with email and password, links to reset or sign up, and a submit button that waits for the action.",
-      "categories": [
-        "authentication"
-      ],
-      "registryDependencies": [
-        "SarthakMishra/riff-ui/text-field",
-        "SarthakMishra/riff-ui/password-reveal",
-        "SarthakMishra/riff-ui/button"
-      ],
-      "files": [
-        {
-          "path": "components/sign-in-form.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "components/sign-in-form.css",
-          "type": "registry:ui"
-        },
-        {
-          "path": "LICENSE",
-          "type": "registry:file",
-          "target": "licenses/riff-ui.txt"
-        }
-      ]
-    },
-    {
-      "name": "plan-usage",
-      "type": "registry:ui",
-      "title": "Plan usage",
-      "description": "A plan's allowances as segmented meters under its name and renewal date, with an upgrade action that waits for checkout to open.",
-      "categories": [
-        "billing"
-      ],
-      "registryDependencies": [
-        "SarthakMishra/riff-ui/quota-meter",
-        "SarthakMishra/riff-ui/button"
-      ],
-      "files": [
-        {
-          "path": "components/plan-usage.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "components/plan-usage.css",
-          "type": "registry:ui"
-        },
-        {
-          "path": "LICENSE",
-          "type": "registry:file",
-          "target": "licenses/riff-ui.txt"
-        }
-      ]
-    },
-    {
-      "name": "order-summary",
-      "type": "registry:ui",
-      "title": "Order summary",
-      "description": "A checkout's last step: the total with its receipt one press away, a promo code field, and a pay button that can't charge twice.",
-      "categories": [
-        "billing"
-      ],
-      "registryDependencies": [
-        "SarthakMishra/riff-ui/receipt-details",
-        "SarthakMishra/riff-ui/text-field",
-        "SarthakMishra/riff-ui/button"
-      ],
-      "files": [
-        {
-          "path": "components/order-summary.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "components/order-summary.css",
-          "type": "registry:ui"
-        },
-        {
-          "path": "LICENSE",
-          "type": "registry:file",
-          "target": "licenses/riff-ui.txt"
-        }
-      ]
-    },
-    {
-      "name": "invite-team",
-      "type": "registry:ui",
-      "title": "Invite teammates",
-      "description": "Invite teammates by email or with a link to copy, with the seats left on the plan in view so nobody invites past its limit.",
-      "categories": [
-        "team"
-      ],
-      "registryDependencies": [
-        "SarthakMishra/riff-ui/quota-meter",
-        "SarthakMishra/riff-ui/text-field",
-        "SarthakMishra/riff-ui/button",
-        "SarthakMishra/riff-ui/copy-field"
-      ],
-      "files": [
-        {
-          "path": "components/invite-team.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "components/invite-team.css",
-          "type": "registry:ui"
-        },
-        {
-          "path": "LICENSE",
-          "type": "registry:file",
-          "target": "licenses/riff-ui.txt"
-        }
-      ]
-    },
-    {
-      "name": "riff-skill",
-      "type": "registry:item",
-      "title": "Riff agent skill",
-      "description": "Teaches coding agents to install, compose and theme Riff components, and to check them before calling a screen done.",
-      "files": [
-        {
-          "path": "skills/riff/SKILL.md",
-          "type": "registry:file",
-          "target": ".agents/skills/riff/SKILL.md"
-        },
-        {
-          "path": "skills/riff/SKILL.md",
-          "type": "registry:file",
-          "target": ".claude/skills/riff/SKILL.md"
         }
       ]
     }
