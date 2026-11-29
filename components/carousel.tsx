@@ -12,6 +12,30 @@ export type CarouselSlide = { src: string; alt: string; caption?: string };
 
 // A horizontal swipe shorter than this is a tap or a scroll.
 const SWIPE_PX = 50;
+// An image within 2% of the frame's ratio fills it: the crop is invisible,
+// and containing it would leave a sliver of the window beside it.
+const FILL_TOLERANCE = 0.02;
+
+function fitImage(image: HTMLImageElement) {
+  const slide = image.parentElement;
+  if (!slide?.clientHeight || !image.naturalHeight) return;
+  const ratio = image.naturalWidth / image.naturalHeight;
+  const frame = slide.clientWidth / slide.clientHeight;
+  image.toggleAttribute(
+    'data-fill',
+    Math.abs(ratio / frame - 1) <= FILL_TOLERANCE,
+  );
+}
+
+function observeTrack(element: HTMLDivElement | null) {
+  if (!element) return;
+  // The first resize also measures images that finished loading before hydration.
+  const observer = new ResizeObserver(() => {
+    for (const image of element.querySelectorAll('img')) fitImage(image);
+  });
+  observer.observe(element);
+  return () => observer.disconnect();
+}
 
 function Chevron({ direction }: { direction: 'previous' | 'next' }) {
   return (
@@ -101,6 +125,7 @@ export function Carousel({
         }}
       >
         <div
+          ref={observeTrack}
           className="riff-carousel-track"
           data-instant={instant ? '' : undefined}
           style={{ transform: `translateX(${-position * 100}%)` }}
@@ -125,6 +150,7 @@ export function Carousel({
               >
                 <img
                   className="riff-carousel-image"
+                  onLoad={(event) => fitImage(event.currentTarget)}
                   src={slide.src}
                   alt={slide.alt}
                   draggable={false}

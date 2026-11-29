@@ -1,20 +1,27 @@
 /* Host roles first, system colours after: the component reads your theme
-   when it has these properties and stays legible when it does not. 44px
-   slots hold 32px artwork with 2px between them. */
+   when it has these properties and stays legible when it does not. 48px
+   slots hold 40px artwork with 2px between them. */
 @layer components {
   .riff-dock {
-    --riff-dock-slot: 2.75rem;
-    --riff-dock-art: 2rem;
+    --riff-dock-slot: 3rem;
+    --riff-dock-art: 2.5rem;
     --riff-dock-ease: cubic-bezier(0.23, 1, 0.32, 1);
     position: relative;
     display: inline-flex;
     max-width: 100%;
     border: 1px solid var(--color-border, GrayText);
-    border-radius: 1.125rem;
-    padding: 0.375rem 0.375rem 0.5rem;
+    border-radius: 1.25rem;
+    padding: 0.5rem 0.5rem 0.625rem;
+    /* The surface at 85% opacity; dark schemes shade it 40% toward black
+       so the dock stands off a dark page. */
+    --riff-dock-surface: var(--color-popover, Canvas);
     background-color: color-mix(
       in srgb,
-      var(--color-popover, Canvas) 85%,
+      light-dark(
+          var(--riff-dock-surface),
+          color-mix(in srgb, var(--riff-dock-surface) 60%, #000)
+        )
+        85%,
       transparent
     );
     box-shadow:
@@ -31,10 +38,15 @@
     padding: 0;
     list-style: none;
   }
+  /* --riff-dock-scale (unitless, default 1) is written per item by the
+     magnification: the slot widens by it and its target scales by it, so
+     the 2px gaps hold and the dock grows. */
   .riff-dock-item {
     position: relative;
+    display: grid;
     flex: none;
-    width: var(--riff-dock-slot);
+    justify-items: center;
+    width: calc(var(--riff-dock-slot) * var(--riff-dock-scale, 1));
     height: var(--riff-dock-slot);
   }
   .riff-dock-separator {
@@ -44,11 +56,11 @@
     margin: auto 0.375rem;
     background-color: var(--color-border, GrayText);
   }
-  /* Targets swell upward from the slot's base (scale, written by the
-     magnification); the bounce translates the artwork inside. */
+  /* Targets swell upward from the slot's base, filling its widened
+     width; the bounce translates the artwork inside. */
   .riff-dock-target {
     display: grid;
-    width: 100%;
+    width: var(--riff-dock-slot);
     height: 100%;
     place-items: center;
     border: 0;
@@ -57,17 +69,14 @@
     background: none;
     color: inherit;
     cursor: pointer;
+    scale: var(--riff-dock-scale, 1);
     transform-origin: bottom center;
-    transition: scale 150ms var(--riff-dock-ease);
     &:focus-visible {
       outline: 2px solid var(--color-ring, Highlight);
       outline-offset: -2px;
     }
     &:active:not(:focus-visible) > .riff-dock-icon {
       scale: 0.96;
-    }
-    .riff-dock-list[data-keyboard] & {
-      transition: none;
     }
   }
   .riff-dock-icon {
@@ -149,7 +158,6 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .riff-dock-target,
     .riff-dock-icon,
     .riff-dock-label {
       transition: none;

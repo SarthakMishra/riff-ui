@@ -1,24 +1,56 @@
-/* The player keeps its own dark chrome so controls stay legible over any
-   frame in either page theme; focus rings still read --color-ring. */
+/* Host roles first, system colours after: the component reads your theme
+   when it has these properties and stays legible when it does not. The
+   controls float on the page's surface in a bordered bar, so they match
+   the rest of your chrome in either theme. */
 @layer components {
   .riff-video {
-    --riff-video-ink: #fff;
-    --riff-video-ground: #000;
-    --riff-video-hover: rgb(255 255 255 / 16%);
-    --riff-video-track: rgb(255 255 255 / 28%);
+    --riff-video-thumb-size: 12px;
+    --riff-video-surface: var(--color-background, Canvas);
+    --riff-video-ink: var(--color-foreground, CanvasText);
+    --riff-video-edge: var(--color-border, GrayText);
+    --riff-video-hover: var(--color-muted, ButtonFace);
+    --riff-video-subtle: var(--color-muted-foreground, GrayText);
+    --riff-video-accent: var(--color-primary, Highlight);
+    --riff-video-shadow:
+      0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
     --riff-video-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .riff-video {
+    --riff-video-track: color-mix(
+      in oklab,
+      var(--riff-video-ink) 18%,
+      var(--riff-video-surface)
+    );
+    --riff-video-buffer: color-mix(
+      in oklab,
+      var(--riff-video-ink) 34%,
+      transparent
+    );
+    --riff-video-loader: color-mix(
+      in oklab,
+      var(--riff-video-ink) 20%,
+      transparent
+    );
+    /* Match the settings popover's sideOffset, measured from its button. */
+    --riff-video-popup-gap: 10px;
     width: 100%;
   }
+  /* The hairline is an outline, outside the clip, so corners stay whole. */
   .riff-video-frame {
     position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
     width: 100%;
     overflow: clip;
-    border-radius: 0.75rem;
-    background-color: var(--riff-video-ground);
+    border-radius: 0.5rem;
+    outline: 1px solid var(--riff-video-edge);
+    background-color: var(--riff-video-hover);
     color: var(--riff-video-ink);
-    container-type: inline-size;
+    container-type: size;
     &:fullscreen {
       border-radius: 0;
+      outline: none;
+      background-color: #000;
     }
     &[data-controls='hidden'] {
       cursor: none;
@@ -31,42 +63,42 @@
     height: 100%;
     object-fit: contain;
     &::cue {
-      background-color: rgb(0 0 0 / 70%);
+      background-color: var(--riff-video-surface);
       color: var(--riff-video-ink);
       font-family: inherit;
-      font-size: clamp(0.8125rem, 4cqw, 1.0625rem);
+      font-size: clamp(0.8125rem, 5cqw, 1.0625rem);
     }
   }
   .riff-video-icon {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1rem;
+    height: 1rem;
+    flex: none;
   }
+  /* A rounded square on the surface; it takes the accent on hover. */
   .riff-video-start {
     position: absolute;
     top: 50%;
     left: 50%;
     display: grid;
-    width: 5rem;
-    height: 5rem;
+    width: 3rem;
+    height: 3rem;
     place-items: center;
-    border: 0;
-    border-radius: 999px;
-    background-color: rgb(0 0 0 / 60%);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 30%);
+    border: 1px solid var(--riff-video-edge);
+    border-radius: 0.375rem;
+    padding: 0;
+    background-color: var(--riff-video-surface);
+    box-shadow: var(--riff-video-shadow);
     color: var(--riff-video-ink);
     cursor: pointer;
     translate: -50% -50%;
-    backdrop-filter: blur(8px);
     transition:
-      scale 250ms var(--riff-video-ease),
-      background-color 150ms var(--riff-video-ease);
+      background-color 150ms var(--riff-video-ease),
+      border-color 150ms var(--riff-video-ease),
+      color 150ms var(--riff-video-ease);
     & > .riff-video-icon {
-      width: 2.25rem;
-      height: 2.25rem;
-      translate: 2px 0;
-    }
-    &:active {
-      scale: 0.96;
+      width: 1.25rem;
+      height: 1.25rem;
+      translate: 1px 0;
     }
   }
   .riff-video-message {
@@ -74,64 +106,127 @@
     inset: 0;
     display: grid;
     margin: 0;
+    padding: 1.5rem;
     place-items: center;
+    background-color: var(--riff-video-surface);
+    color: var(--riff-video-ink);
     font-size: 0.875rem;
+    text-align: center;
   }
   .riff-video-spinner {
     position: absolute;
-    top: calc(50% - 1.25rem);
-    left: calc(50% - 1.25rem);
-    width: 2.5rem;
-    height: 2.5rem;
-    border: 3px solid rgb(255 255 255 / 25%);
-    border-top-color: var(--riff-video-ink);
-    border-radius: 999px;
-    animation: riff-video-spin 800ms linear infinite;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--riff-video-loader);
     pointer-events: none;
-  }
-  @keyframes riff-video-spin {
-    to {
-      rotate: 1turn;
+    & > .riff-video-icon {
+      width: 2.5rem;
+      height: 2.5rem;
     }
   }
+  /* The bar floats 8px in from the frame, 12px in wide players. */
   .riff-video-controls {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    padding: 1.5rem 0.5rem 0.5rem;
-    background: linear-gradient(to top, rgb(0 0 0 / 75%), transparent);
-    transition: opacity 150ms ease;
-    .riff-video-frame[data-controls='hidden'] & {
+    position: relative;
+    grid-area: 2 / 1;
+    margin: 0 0.5rem 0.5rem;
+    z-index: 2;
+    border: 1px solid var(--riff-video-edge);
+    border-radius: 0.5rem;
+    padding: 0.25rem;
+    background-color: var(--riff-video-surface);
+    box-shadow: var(--riff-video-shadow);
+    color: var(--riff-video-ink);
+    transition:
+      opacity 200ms var(--riff-video-ease),
+      translate 200ms var(--riff-video-ease);
+    @starting-style {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    .riff-video-frame[data-controls='hidden']:not(
+        :has(:focus-visible, .riff-video-range:active)
+      )
+      & {
       opacity: 0;
       pointer-events: none;
+      translate: 0 6px;
+      transition:
+        opacity 150ms cubic-bezier(0, 0, 0.2, 1),
+        translate 150ms cubic-bezier(0, 0, 0.2, 1);
     }
   }
   .riff-video-toolbar {
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: 0.125rem;
+    gap: 2px;
+  }
+  .riff-video-settings {
+    display: flex;
+    flex: none;
+  }
+  .riff-video-caption {
+    grid-area: 1 / 1;
+    place-self: end center;
+    position: relative;
+    margin: 0.75rem 1rem 0.5rem;
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    background: var(--riff-video-surface);
+    color: var(--riff-video-ink);
+    font-size: clamp(0.8125rem, 5cqw, 1.0625rem);
+    line-height: 1.35;
+    text-align: center;
+    white-space: pre-line;
+    pointer-events: none;
+    &[data-below] {
+      display: block;
+      box-sizing: border-box;
+      min-height: 2lh;
+      margin: 0.5rem auto 0;
+      font-size: 0.875rem;
+      &:empty {
+        visibility: hidden;
+      }
+    }
+    .riff-video-frame[data-settings-open] & {
+      margin-inline-end: min(65%, 18rem);
+      align-self: start;
+    }
+    .riff-video-frame:has(
+        .riff-video-preview[data-visible],
+        .riff-video-volume:focus-within
+      )
+      & {
+      align-self: start;
+    }
   }
   .riff-video-spacer {
+    display: none;
     flex: 1;
   }
   .riff-video-time {
-    padding-inline: 0.25rem;
+    padding-inline: 2px;
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     font-weight: 500;
     white-space: nowrap;
   }
+  .riff-video-duration {
+    color: var(--riff-video-subtle);
+    font-weight: 400;
+  }
+  /* 28px controls, 32px under a coarse pointer. */
   .riff-video-button {
     display: grid;
-    width: 2rem;
-    height: 2rem;
+    min-width: 1.75rem;
+    height: 1.75rem;
     flex: none;
     place-items: center;
     border: 0;
     border-radius: 0.375rem;
-    padding: 0;
+    padding: 0 0.3125rem;
     background: none;
     color: inherit;
     cursor: pointer;
@@ -145,21 +240,28 @@
   .riff-video-range {
     &:focus-visible {
       outline: 2px solid var(--color-ring, Highlight);
-      outline-offset: 1px;
+      outline-offset: 2px;
     }
   }
-  /* Ranges: a 4px track filled to --riff-video-fill, with a 12px thumb. */
+  /* Ranges: a 4px track filled with the accent to --riff-video-fill, under
+     a 12px thumb in the text colour. */
   .riff-video-range {
     --riff-video-rail: linear-gradient(
       to right,
-      var(--riff-video-ink) var(--riff-video-fill, 0%),
+      var(--riff-video-accent) var(--riff-video-fill, 0%),
       transparent var(--riff-video-fill, 0%)
     );
-    height: 1rem;
+    width: 100%;
+    height: 2rem;
     margin: 0;
+    border-radius: 0.25rem;
     background: none;
     appearance: none;
     cursor: pointer;
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
     &::-webkit-slider-runnable-track {
       height: 4px;
       border-radius: 999px;
@@ -171,8 +273,8 @@
       background: var(--riff-video-rail), var(--riff-video-track);
     }
     &::-webkit-slider-thumb {
-      width: 12px;
-      height: 12px;
+      width: var(--riff-video-thumb-size);
+      height: var(--riff-video-thumb-size);
       margin-top: -4px;
       border: 0;
       border-radius: 999px;
@@ -180,8 +282,8 @@
       appearance: none;
     }
     &::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
+      width: var(--riff-video-thumb-size);
+      height: var(--riff-video-thumb-size);
       border: 0;
       border-radius: 999px;
       background: var(--riff-video-ink);
@@ -189,76 +291,178 @@
   }
   .riff-video-scrubber {
     position: relative;
-    margin: 0 0.25rem 0.25rem;
+    min-width: 0;
+    flex: 1;
+    margin-block: -2px;
+    margin-inline: 0.5rem;
   }
   .riff-video-seek {
+    position: relative;
     display: block;
-    width: 100%;
+    padding: 0;
+    border: 0;
+    &::-webkit-slider-runnable-track {
+      background: none;
+    }
+    &::-moz-range-track {
+      background: none;
+    }
+    &::-moz-range-progress {
+      background: none;
+    }
+  }
+  .riff-video-seek-rail {
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    inset-inline: calc(var(--riff-video-thumb-size) / 2);
+    height: 4px;
+    translate: 0 -50%;
+    border-radius: 999px;
+    background: var(--riff-video-rail), var(--riff-video-track);
     /* The buffered range sits between the track and the played fill. */
     --riff-video-rail:
       linear-gradient(
         to right,
-        var(--riff-video-ink) var(--riff-video-fill, 0%),
+        var(--riff-video-accent) var(--riff-video-fill, 0%),
         transparent var(--riff-video-fill, 0%)
       ),
       linear-gradient(
         to right,
-        rgb(255 255 255 / 45%) var(--riff-video-buffer, 0%),
-        transparent var(--riff-video-buffer, 0%)
+        var(--riff-video-buffer) var(--riff-video-buffer-end, 0%),
+        transparent var(--riff-video-buffer-end, 0%)
       );
   }
-  /* Volume slides out beside its button on hover or focus. */
+  /* Volume rises above its button in a popup on hover or focus; the
+     ::before bridges the gap so the pointer can cross it. */
   .riff-video-volume {
+    position: relative;
     display: flex;
-    align-items: center;
+    &::before {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 100%;
+      left: 0;
+      height: var(--riff-video-popup-gap);
+    }
   }
-  .riff-video-volume-range {
-    width: 0;
+  .riff-video-volume-popup {
+    &[hidden] {
+      display: none;
+    }
+    position: absolute;
+    bottom: calc(100% + var(--riff-video-popup-gap));
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    width: 100%;
+    height: 7rem;
+    justify-content: center;
+    border: 1px solid var(--riff-video-edge);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0;
+    background-color: var(--riff-video-surface);
+    box-shadow: var(--riff-video-shadow);
     opacity: 0;
+    pointer-events: none;
+    translate: -50% 4px;
+    visibility: hidden;
     transition:
-      width 200ms var(--riff-video-ease),
-      opacity 150ms var(--riff-video-ease);
+      opacity 150ms var(--riff-video-ease),
+      translate 150ms var(--riff-video-ease),
+      visibility 150ms;
   }
-  .riff-video-volume:is(:hover, :focus-within) .riff-video-volume-range {
-    width: 4.5rem;
-    margin-inline: 0.25rem 0.5rem;
+  .riff-video-volume:has(:focus-visible, input:active)
+    .riff-video-volume-popup {
     opacity: 1;
+    pointer-events: auto;
+    translate: -50% 0;
+    visibility: visible;
+  }
+  /* Vertical: the minimum sits at the bottom and the fill rises. */
+  .riff-video-volume-range {
+    --riff-video-rail: linear-gradient(
+      to top,
+      var(--riff-video-accent) var(--riff-video-fill, 0%),
+      transparent var(--riff-video-fill, 0%)
+    );
+    width: 2rem;
+    height: 100%;
+    direction: rtl;
+    writing-mode: vertical-lr;
+    &::-webkit-slider-runnable-track {
+      width: 4px;
+      height: 100%;
+    }
+    &::-moz-range-track {
+      width: 4px;
+      height: 100%;
+    }
+    &::-webkit-slider-thumb {
+      margin-top: 0;
+      margin-left: -4px;
+    }
   }
   .riff-video-preview {
     position: absolute;
-    bottom: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 1;
+    bottom: calc(100% + var(--riff-video-popup-gap));
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.25rem;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--riff-video-edge);
     border-radius: 0.5rem;
     padding: 0.25rem;
-    background-color: rgb(0 0 0 / 75%);
+    background-color: var(--riff-video-surface);
+    box-shadow: var(--riff-video-shadow);
+    color: var(--riff-video-ink);
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
-    translate: -50% 0;
     transition: opacity 125ms var(--riff-video-ease);
     &[data-visible] {
       opacity: 1;
+      .riff-video-thumb {
+        background-image: var(--riff-video-thumb-sheet);
+      }
     }
   }
   .riff-video-thumb {
+    /* Leave the toolbar and preview time visible even in a short frame. */
+    --riff-video-thumb-height: clamp(
+      0px,
+      calc(100cqh - 6.75rem),
+      var(--riff-video-source-height)
+    );
+    --riff-video-thumb-width: calc(
+      var(--riff-video-thumb-height) * var(--riff-video-thumb-ratio)
+    );
     display: block;
+    width: var(--riff-video-thumb-width);
+    height: var(--riff-video-thumb-height);
     border-radius: 0.25rem;
     background-repeat: no-repeat;
+    background-position: calc(
+        var(--riff-video-thumb-column) * -1 * var(--riff-video-thumb-width)
+      )
+      calc(var(--riff-video-thumb-row) * -1 * var(--riff-video-thumb-height));
   }
-  /* The settings menu keeps the player's dark chrome. */
   .riff-video-menu {
-    min-width: 10rem;
-    border: 1px solid rgb(255 255 255 / 14%);
-    border-radius: 0.625rem;
+    width: 13.5rem;
+    max-width: calc(100vw - 1rem);
+    max-height: var(--available-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--riff-video-edge);
+    border-radius: 0.5rem;
     padding: 0.25rem;
-    background-color: rgb(28 28 28 / 96%);
-    box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+    background-color: var(--riff-video-surface);
+    box-shadow: var(--riff-video-shadow);
     color: var(--riff-video-ink);
     font-size: 0.8125rem;
     transform-origin: var(--transform-origin);
@@ -267,69 +471,152 @@
       scale 150ms var(--riff-video-ease);
     &:is([data-starting-style], [data-ending-style]) {
       opacity: 0;
-      scale: 0.96;
+      scale: 0.97;
     }
-  }
-  .riff-video-menu-label {
-    padding: 0.375rem 0.5rem 0.25rem;
-    color: rgb(255 255 255 / 60%);
-    font-size: 0.75rem;
   }
   .riff-video-menu-item {
     display: flex;
+    width: 100%;
     min-height: 2rem;
     align-items: center;
     gap: 0.5rem;
+    border: 0;
     border-radius: 0.375rem;
     padding: 0 0.5rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
     outline: none;
-    &[data-highlighted] {
+    &:is([data-highlighted], [data-open], :focus-visible) {
       background-color: var(--riff-video-hover);
     }
+    &:focus-visible {
+      outline: 2px solid var(--color-ring, Highlight);
+      outline-offset: -2px;
+    }
+  }
+  /* The bitrate, or the rendition Auto is showing, at the row's end. */
+  .riff-video-menu-detail {
+    margin-inline-start: auto;
+    color: var(--riff-video-subtle);
+    font-variant-numeric: tabular-nums;
   }
   .riff-video-menu-check {
     display: grid;
     width: 1rem;
     place-items: center;
-    &[data-unchecked] {
-      visibility: hidden;
-    }
+    margin-inline-start: auto;
     & .riff-video-icon {
       width: 0.875rem;
       height: 0.875rem;
     }
   }
-  .riff-video-menu-separator {
-    height: 1px;
-    margin: 0.25rem;
-    background-color: rgb(255 255 255 / 14%);
-  }
-  @container (width < 340px) {
-    .riff-video-time {
-      display: none;
+  @container (width >= 40rem) {
+    .riff-video-start {
+      width: 3.5rem;
+      height: 3.5rem;
+      & > .riff-video-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+      }
     }
   }
-  @media (hover: hover) {
+  @container (width >= 600px) {
+    .riff-video-controls {
+      margin: 0 0.75rem 0.75rem;
+    }
+  }
+  /* Narrow players give the seek bar its own row above the buttons. */
+  @container (width < 460px) {
+    .riff-video-toolbar {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+    .riff-video-scrubber {
+      flex: 1 0 calc(100% - 1rem);
+      order: -1;
+      margin-block: -0.375rem -0.5rem;
+    }
+    .riff-video-spacer {
+      display: block;
+    }
+  }
+  @media (pointer: coarse) {
+    .riff-video-menu-item {
+      min-height: 2.75rem;
+    }
+    .riff-video-button {
+      min-width: 2rem;
+      height: 2rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .riff-video-spinner > .riff-video-icon {
+      animation: riff-video-spin 1s linear infinite;
+    }
+  }
+  @keyframes riff-video-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    /* Hand off to the slider without leaving the closing panel across it. */
+    .riff-video-volume:hover
+      ~ .riff-video-settings
+      .riff-video-menu[data-closed] {
+      visibility: hidden;
+    }
+    .riff-video-frame:has(.riff-video-volume:hover) .riff-video-caption {
+      align-self: start;
+    }
+    .riff-video-menu-item:hover {
+      background-color: var(--riff-video-hover);
+    }
     .riff-video-button:hover {
       background-color: var(--riff-video-hover);
     }
     .riff-video-start:hover {
-      background-color: rgb(0 0 0 / 75%);
+      border-color: var(--riff-video-accent);
+      background-color: var(--riff-video-accent);
+      color: var(--color-primary-foreground, Canvas);
+    }
+    .riff-video-volume:hover .riff-video-volume-popup {
+      opacity: 1;
+      pointer-events: auto;
+      translate: -50% 0;
+      visibility: visible;
+    }
+  }
+  @media (hover: none) {
+    .riff-video-volume:focus-within .riff-video-volume-popup {
+      opacity: 1;
+      pointer-events: auto;
+      translate: -50% 0;
+      visibility: visible;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .riff-video-start,
-    .riff-video-controls,
     .riff-video-button,
-    .riff-video-volume-range,
+    .riff-video-volume-popup,
     .riff-video-preview,
     .riff-video-menu {
       transition: none;
     }
+    .riff-video-controls,
+    .riff-video-frame[data-controls='hidden'] .riff-video-controls {
+      translate: none;
+      transition: none;
+    }
   }
   @media (forced-colors: active) {
-    .riff-video-controls {
+    .riff-video-controls,
+    .riff-video-volume-popup,
+    .riff-video-preview,
+    .riff-video-menu {
+      border-color: CanvasText;
       background: Canvas;
       color: CanvasText;
     }

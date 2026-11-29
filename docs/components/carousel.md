@@ -45,6 +45,30 @@ export type CarouselSlide = { src: string; alt: string; caption?: string };
 
 // A horizontal swipe shorter than this is a tap or a scroll.
 const SWIPE_PX = 50;
+// An image within 2% of the frame's ratio fills it: the crop is invisible,
+// and containing it would leave a sliver of the window beside it.
+const FILL_TOLERANCE = 0.02;
+
+function fitImage(image: HTMLImageElement) {
+  const slide = image.parentElement;
+  if (!slide?.clientHeight || !image.naturalHeight) return;
+  const ratio = image.naturalWidth / image.naturalHeight;
+  const frame = slide.clientWidth / slide.clientHeight;
+  image.toggleAttribute(
+    'data-fill',
+    Math.abs(ratio / frame - 1) <= FILL_TOLERANCE,
+  );
+}
+
+function observeTrack(element: HTMLDivElement | null) {
+  if (!element) return;
+  // The first resize also measures images that finished loading before hydration.
+  const observer = new ResizeObserver(() => {
+    for (const image of element.querySelectorAll('img')) fitImage(image);
+  });
+  observer.observe(element);
+  return () => observer.disconnect();
+}
 
 function Chevron({ direction }: { direction: 'previous' | 'next' }) {
   return (
@@ -134,6 +158,7 @@ export function Carousel({
         }}
       >
         <div
+          ref={observeTrack}
           className="riff-carousel-track"
           data-instant={instant ? '' : undefined}
           style={{ transform: `translateX(${-position * 100}%)` }}
@@ -158,6 +183,7 @@ export function Carousel({
               >
                 <img
                   className="riff-carousel-image"
+                  onLoad={(event) => fitImage(event.currentTarget)}
                   src={slide.src}
                   alt={slide.alt}
                   draggable={false}
@@ -229,19 +255,23 @@ Save this beside it as `carousel.css`:
 
 ```css
 /* Host roles first, system colours after: the component reads your theme
-   when it has these properties and stays legible when it does not. */
+   when it has these properties and stays legible when it does not. A flat
+   window with a hairline, square arrows on the page surface, quiet dots
+   and a caption below. */
 @layer components {
   .riff-carousel {
+    --riff-carousel-ease: cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.5rem;
     width: 100%;
   }
+  /* The hairline is an outline, outside the clip, so corners stay whole. */
   .riff-carousel-window {
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--color-border, GrayText);
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
+    outline: 1px solid var(--color-border, GrayText);
     background-color: var(--color-muted, Canvas);
     &:focus-visible {
       outline: 2px solid var(--color-ring, Highlight);
@@ -253,7 +283,7 @@ Save this beside it as `carousel.css`:
   }
   @media (prefers-reduced-motion: no-preference) {
     .riff-carousel-track:not([data-instant]) {
-      transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 500ms var(--riff-carousel-ease);
     }
   }
   .riff-carousel-slide {
@@ -269,8 +299,11 @@ Save this beside it as `carousel.css`:
     height: 100%;
     object-fit: contain;
     user-select: none;
+    &[data-fill] {
+      object-fit: cover;
+    }
   }
-  /* 32px rounded squares on a dark wash, shown on hover or focus. */
+  /* 32px rounded squares on the page surface, shown on hover or focus. */
   .riff-carousel-arrow {
     position: absolute;
     z-index: 1;
@@ -279,18 +312,20 @@ Save this beside it as `carousel.css`:
     width: 2rem;
     height: 2rem;
     place-items: center;
-    border: 0;
+    border: 1px solid var(--color-border, GrayText);
     border-radius: 0.375rem;
     padding: 0;
-    background-color: rgb(0 0 0 / 55%);
-    color: #fff;
+    background-color: var(--color-background, Canvas);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 10%),
+      0 1px 2px -1px rgb(0 0 0 / 10%);
+    color: var(--color-foreground, CanvasText);
     cursor: pointer;
     opacity: 0;
     translate: 0 -50%;
-    backdrop-filter: blur(8px);
     transition:
-      opacity 150ms cubic-bezier(0.4, 0, 0.2, 1),
-      background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      opacity 150ms var(--riff-carousel-ease),
+      background-color 150ms var(--riff-carousel-ease);
     &[data-side='previous'] {
       left: 0.75rem;
     }
@@ -314,16 +349,20 @@ Save this beside it as `carousel.css`:
   }
   .riff-carousel-caption {
     margin: 0;
+    padding: 0.375rem 0 0 0.125rem;
     color: var(--color-muted-foreground, GrayText);
     font-size: 0.875rem;
-    line-height: 1.5;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
   }
+  /* The 24px targets centre on the caption's first line. */
   .riff-carousel-dots {
     display: flex;
     max-inline-size: 50%;
     flex: none;
     flex-wrap: wrap;
     justify-content: flex-end;
+    margin-block-start: 0.25rem;
     margin-inline-start: auto;
   }
   /* 24px targets around 4px dots; the current dot stretches to 12px. */
@@ -343,8 +382,8 @@ Save this beside it as `carousel.css`:
       border-radius: 999px;
       background-color: var(--color-muted-foreground, GrayText);
       transition:
-        width 200ms cubic-bezier(0.4, 0, 0.2, 1),
-        background-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+        width 200ms var(--riff-carousel-ease),
+        background-color 200ms var(--riff-carousel-ease);
     }
     &[aria-current='true'] {
       width: 1.25rem;
@@ -363,7 +402,7 @@ Save this beside it as `carousel.css`:
       opacity: 1;
     }
     .riff-carousel-arrow:hover {
-      background-color: rgb(0 0 0 / 75%);
+      background-color: var(--color-muted, ButtonFace);
     }
     .riff-carousel-dot:not([aria-current='true']):hover::before {
       background-color: var(--color-foreground, CanvasText);

@@ -8,20 +8,20 @@ Every component reads the same short list of CSS custom properties. Define them 
 
 ## Properties
 
-| Property                     | Used for                                               | Fallback       |
-| ---------------------------- | ------------------------------------------------------ | -------------- |
-| `--color-foreground`         | Text, active links and current rows                    | `CanvasText`   |
-| `--color-muted-foreground`   | Secondary text, dates, captions and icons              | `GrayText`     |
-| `--color-background`         | Surfaces such as handles, labels and buttons           | `Canvas`       |
-| `--color-popover`            | The dock, its label and the search dialog              | `Canvas`       |
-| `--color-muted`              | Hover and selected fills, boards and frames            | `ButtonFace`   |
-| `--color-border`             | Edges, dividers and rails                              | `GrayText`     |
-| `--color-primary`            | Accents: the reading trail, the active date, the robot | `Highlight`    |
-| `--color-primary-foreground` | The robot's eyes                                       | `Canvas`       |
-| `--color-ring`               | Focus rings                                            | `Highlight`    |
-| `--font-mono`                | Keyboard hints                                         | `ui-monospace` |
+| Property                     | Used for                                                               | Fallback       |
+| ---------------------------- | ---------------------------------------------------------------------- | -------------- |
+| `--color-foreground`         | Text, active links and current rows                                    | `CanvasText`   |
+| `--color-muted-foreground`   | Secondary text, dates, captions and icons                              | `GrayText`     |
+| `--color-background`         | Surfaces such as handles, labels, buttons and video controls           | `Canvas`       |
+| `--color-popover`            | The dock, its label and the search dialog                              | `Canvas`       |
+| `--color-muted`              | Hover and selected fills, boards and media frames                      | `ButtonFace`   |
+| `--color-border`             | Edges, dividers and rails                                              | `GrayText`     |
+| `--color-primary`            | Accents: the reading trail, the active date, video progress, the robot | `Highlight`    |
+| `--color-primary-foreground` | The robot's eyes and the hovered play button                           | `Canvas`       |
+| `--color-ring`               | Focus rings                                                            | `Highlight`    |
+| `--font-mono`                | Keyboard hints                                                         | `ui-monospace` |
 
-shadcn projects already define most of these names, so components installed there pick up the theme with no extra work. The video player keeps its own dark chrome so its controls stay legible over any frame.
+shadcn projects already define most of these names, so components installed there pick up the theme with no extra work.
 
 ## Map your tokens
 

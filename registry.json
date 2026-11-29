@@ -138,8 +138,8 @@
       "title": "Search dialog",
       "description": "Command-K dialog that searches a Pagefind index, with keyboard navigation.",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.13",
-        "@ui-sdk/core@0.1.0-beta.13"
+        "@ui-sdk/react@0.1.0-beta.19",
+        "@ui-sdk/core@0.1.0-beta.19"
       ],
       "files": [
         {
@@ -163,8 +163,8 @@
       "title": "Video player",
       "description": "Video with custom controls, a seek preview, captions, speeds and shortcuts.",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.13",
-        "@ui-sdk/core@0.1.0-beta.13"
+        "@ui-sdk/react@0.1.0-beta.19",
+        "@ui-sdk/core@0.1.0-beta.19"
       ],
       "files": [
         {

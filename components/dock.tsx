@@ -4,10 +4,10 @@ import {
   use,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type AnimationEvent,
-  type CSSProperties,
   type FocusEvent,
   type MouseEvent,
   type PointerEvent,
@@ -16,19 +16,17 @@ import {
 } from 'react';
 import './dock.css';
 
-type CustomProperties = CSSProperties & Record<`--${string}`, string | number>;
-/** Custom properties for `style`, typed without a global declaration. */
-const cssVars = (values: CustomProperties): CSSProperties => values;
-
-// The pointer swells targets within 2.5 slots, at most to 1.25× their size.
+// The pointer widens slots within 2.5 slots of it, at most to 1.25×.
 const REACH_IN_SLOTS = 2.5;
 const MAGNIFICATION = 0.25;
+// Magnification eases in as the pointer enters and out as it leaves.
+const EASE_MS = 150;
 // Moving between neighbours keeps the label open and gliding.
 const LABEL_CLOSE_MS = 120;
 // A launch bounce stops after a few hops even if the item never opens.
 const MAX_HOPS = 3;
 
-type Label = { id: string; text: string; x: number; gliding: boolean };
+type Label = { id: string; text: string; gliding: boolean };
 
 type DockContext = {
   label: Label | null;
@@ -54,6 +52,19 @@ function useDockContext() {
   return context;
 }
 
+/**
+ * Centres the label on its item's live slot, which moves while the dock
+ * magnifies. The label reads the position from the bar.
+ */
+function placeLabel(bar: HTMLElement | null) {
+  const slot = bar
+    ?.querySelector('.riff-dock-item[data-labelled]')
+    ?.getBoundingClientRect();
+  if (!bar || !slot) return;
+  const x = slot.left - bar.getBoundingClientRect().left + slot.width / 2;
+  bar.style.setProperty('--riff-dock-label-x', `${x}px`);
+}
+
 /** The label: shown at once for a hovered or keyboard-focused item. */
 function useDockLabel(bar: RefObject<HTMLElement | null>) {
   const [label, setLabel] = useState<Label | null>(null);
@@ -68,13 +79,14 @@ function useDockLabel(bar: RefObject<HTMLElement | null>) {
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, [label]);
-  const show = (id: string, text: string, element: Element) => {
+  // Children mark the labelled slot during the commit; place before paint.
+  const labelled = label?.id;
+  useLayoutEffect(() => {
+    if (labelled) placeLabel(bar.current);
+  }, [bar, labelled]);
+  const show = (id: string, text: string) => {
     clearTimeout(timer.current);
-    const slot = element.closest('.riff-dock-item')?.getBoundingClientRect();
-    const box = bar.current?.getBoundingClientRect();
-    if (!slot || !box) return;
-    const x = slot.left - box.left + slot.width / 2;
-    setLabel((current) => ({ id, text, x, gliding: current !== null }));
+    setLabel((current) => ({ id, text, gliding: current !== null }));
   };
   const hide = () => {
     clearTimeout(timer.current);
@@ -85,15 +97,14 @@ function useDockLabel(bar: RefObject<HTMLElement | null>) {
     onPointerEnter: (event: PointerEvent<HTMLElement>) => {
       if (event.pointerType === 'touch') return;
       hovered.current = id;
-      show(id, text, event.currentTarget);
+      show(id, text);
     },
     onPointerLeave: () => {
       hovered.current = null;
       hide();
     },
     onFocus: (event: FocusEvent<HTMLElement>) => {
-      if (event.currentTarget.matches(':focus-visible'))
-        show(id, text, event.currentTarget);
+      if (event.currentTarget.matches(':focus-visible')) show(id, text);
     },
     onBlur: () => {
       if (hovered.current !== id) hide();
@@ -103,10 +114,15 @@ function useDockLabel(bar: RefObject<HTMLElement | null>) {
 }
 
 /**
- * Scales each target by the pointer's distance from its stationary slot.
- * Targets grow upward in place, so the label can anchor to the slots.
+ * Widens each slot by the pointer's distance from where it rests, and
+ * scales its target to match, so gaps hold and the dock grows. Distances
+ * use the resting slots, measured once per hover, so the widening dock
+ * never shifts what the pointer is measured against.
  */
-function useMagnification(list: RefObject<HTMLUListElement | null>) {
+function useMagnification(
+  bar: RefObject<HTMLElement | null>,
+  list: RefObject<HTMLUListElement | null>,
+) {
   useEffect(() => {
     const element = list.current;
     if (!element) return;
@@ -115,58 +131,87 @@ function useMagnification(list: RefObject<HTMLUListElement | null>) {
     );
     let frame = 0;
     let pointer = 0;
-    const targets = () => [
-      ...element.querySelectorAll<HTMLElement>('.riff-dock-target'),
+    let resting: { item: HTMLElement; center: number; width: number }[] | null =
+      null;
+    // 0 at rest, 1 fully magnified, eased between.
+    let strength = 0;
+    let tween = { from: 0, to: 0, start: 0 };
+    const items = () => [
+      ...element.querySelectorAll<HTMLElement>('.riff-dock-item'),
     ];
     const reset = () => {
       cancelAnimationFrame(frame);
       frame = 0;
-      for (const target of targets()) target.style.removeProperty('scale');
+      strength = 0;
+      tween = { from: 0, to: 0, start: 0 };
+      resting = null;
+      for (const item of items())
+        item.style.removeProperty('--riff-dock-scale');
+      placeLabel(bar.current);
     };
-    const magnify = () => {
+    const magnify = (now: number) => {
       frame = 0;
-      const all = targets();
-      // Read every slot before writing any scale.
-      const scales = all.map((target) => {
-        const slot = target.parentElement?.getBoundingClientRect();
-        if (!slot) return 1;
+      // Read every resting slot before writing any scale.
+      resting ??= items().map((item) => {
+        const slot = item.getBoundingClientRect();
+        return { item, center: slot.left + slot.width / 2, width: slot.width };
+      });
+      const progress = Math.min(Math.max((now - tween.start) / EASE_MS, 0), 1);
+      strength =
+        tween.from + (tween.to - tween.from) * (1 - (1 - progress) ** 3);
+      for (const { item, center, width } of resting) {
         const distance = Math.min(
-          Math.abs(pointer - (slot.left + slot.width / 2)) /
-            (slot.width * REACH_IN_SLOTS),
+          Math.abs(pointer - center) / (width * REACH_IN_SLOTS),
           1,
         );
-        return 1 + MAGNIFICATION * ((Math.cos(distance * Math.PI) + 1) / 2);
-      });
-      for (const [index, target] of all.entries()) {
-        const scale = scales[index] ?? 1;
-        if (scale === 1) target.style.removeProperty('scale');
-        else target.style.scale = String(scale);
+        const scale =
+          1 +
+          MAGNIFICATION * strength * ((Math.cos(distance * Math.PI) + 1) / 2);
+        if (scale === 1) item.style.removeProperty('--riff-dock-scale');
+        else item.style.setProperty('--riff-dock-scale', String(scale));
       }
+      placeLabel(bar.current);
+      if (progress < 1) frame = requestAnimationFrame(magnify);
+      else if (strength === 0) reset();
+    };
+    const ease = (to: number) => {
+      if (tween.to !== to)
+        tween = { from: strength, to, start: performance.now() };
+      if (!frame) frame = requestAnimationFrame(magnify);
     };
     const move = (event: globalThis.PointerEvent) => {
       if (!eligible.matches || event.pointerType !== 'mouse') return reset();
-      delete element.dataset.keyboard;
       pointer = event.clientX;
-      if (!frame) frame = requestAnimationFrame(magnify);
+      ease(1);
     };
-    const keyboard = () => {
-      element.dataset.keyboard = '';
-      reset();
+    const leave = () => {
+      if (resting) ease(0);
+    };
+    // Scrolling or resizing moves the resting slots; measure them again.
+    const remeasure = () => {
+      if (resting) reset();
     };
     element.addEventListener('pointermove', move);
-    element.addEventListener('pointerleave', reset);
-    element.addEventListener('keydown', keyboard);
+    element.addEventListener('pointerleave', leave);
+    element.addEventListener('keydown', reset);
     eligible.addEventListener('change', reset);
     window.addEventListener('blur', reset);
+    window.addEventListener('resize', remeasure);
+    window.addEventListener('scroll', remeasure, {
+      capture: true,
+      passive: true,
+    });
     return () => {
       reset();
       element.removeEventListener('pointermove', move);
-      element.removeEventListener('pointerleave', reset);
-      element.removeEventListener('keydown', keyboard);
+      element.removeEventListener('pointerleave', leave);
+      element.removeEventListener('keydown', reset);
       eligible.removeEventListener('change', reset);
       window.removeEventListener('blur', reset);
+      window.removeEventListener('resize', remeasure);
+      window.removeEventListener('scroll', remeasure, { capture: true });
     };
-  }, [list]);
+  }, [bar, list]);
 }
 
 /**
@@ -224,7 +269,7 @@ export function Dock({
   const tooltip = useId();
   const { label: shown, target } = useDockLabel(bar);
   const { bouncing, launch, land } = useBounce();
-  useMagnification(list);
+  useMagnification(bar, list);
   return (
     <Context value={{ label: shown, bouncing, target, launch, land }}>
       <nav ref={bar} className="riff-dock" aria-label={label}>
@@ -238,7 +283,6 @@ export function Dock({
             className="riff-dock-label"
             data-glide={shown.gliding ? '' : undefined}
             data-hidden={bouncing.has(shown.id) ? '' : undefined}
-            style={cssVars({ '--riff-dock-label-x': `${shown.x}px` })}
           >
             {shown.text}
           </span>
@@ -250,7 +294,7 @@ export function Dock({
 
 /**
  * One item: a link when it has `href`, otherwise a button. `icon` is its
- * artwork, decorative and up to 32px square.
+ * artwork, decorative and up to 40px square.
  */
 export function DockItem({
   label,
@@ -282,6 +326,7 @@ export function DockItem({
     <li
       className="riff-dock-item"
       data-bouncing={dock.bouncing.has(id) ? '' : undefined}
+      data-labelled={dock.label?.id === id ? '' : undefined}
       onAnimationIteration={dock.land(id, current)}
     >
       {href ? (

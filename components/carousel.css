@@ -1,17 +1,21 @@
 /* Host roles first, system colours after: the component reads your theme
-   when it has these properties and stays legible when it does not. */
+   when it has these properties and stays legible when it does not. A flat
+   window with a hairline, square arrows on the page surface, quiet dots
+   and a caption below. */
 @layer components {
   .riff-carousel {
+    --riff-carousel-ease: cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.5rem;
     width: 100%;
   }
+  /* The hairline is an outline, outside the clip, so corners stay whole. */
   .riff-carousel-window {
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--color-border, GrayText);
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
+    outline: 1px solid var(--color-border, GrayText);
     background-color: var(--color-muted, Canvas);
     &:focus-visible {
       outline: 2px solid var(--color-ring, Highlight);
@@ -23,7 +27,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .riff-carousel-track:not([data-instant]) {
-      transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 500ms var(--riff-carousel-ease);
     }
   }
   .riff-carousel-slide {
@@ -39,8 +43,11 @@
     height: 100%;
     object-fit: contain;
     user-select: none;
+    &[data-fill] {
+      object-fit: cover;
+    }
   }
-  /* 32px rounded squares on a dark wash, shown on hover or focus. */
+  /* 32px rounded squares on the page surface, shown on hover or focus. */
   .riff-carousel-arrow {
     position: absolute;
     z-index: 1;
@@ -49,18 +56,20 @@
     width: 2rem;
     height: 2rem;
     place-items: center;
-    border: 0;
+    border: 1px solid var(--color-border, GrayText);
     border-radius: 0.375rem;
     padding: 0;
-    background-color: rgb(0 0 0 / 55%);
-    color: #fff;
+    background-color: var(--color-background, Canvas);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 10%),
+      0 1px 2px -1px rgb(0 0 0 / 10%);
+    color: var(--color-foreground, CanvasText);
     cursor: pointer;
     opacity: 0;
     translate: 0 -50%;
-    backdrop-filter: blur(8px);
     transition:
-      opacity 150ms cubic-bezier(0.4, 0, 0.2, 1),
-      background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      opacity 150ms var(--riff-carousel-ease),
+      background-color 150ms var(--riff-carousel-ease);
     &[data-side='previous'] {
       left: 0.75rem;
     }
@@ -84,16 +93,20 @@
   }
   .riff-carousel-caption {
     margin: 0;
+    padding: 0.375rem 0 0 0.125rem;
     color: var(--color-muted-foreground, GrayText);
     font-size: 0.875rem;
-    line-height: 1.5;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
   }
+  /* The 24px targets centre on the caption's first line. */
   .riff-carousel-dots {
     display: flex;
     max-inline-size: 50%;
     flex: none;
     flex-wrap: wrap;
     justify-content: flex-end;
+    margin-block-start: 0.25rem;
     margin-inline-start: auto;
   }
   /* 24px targets around 4px dots; the current dot stretches to 12px. */
@@ -113,8 +126,8 @@
       border-radius: 999px;
       background-color: var(--color-muted-foreground, GrayText);
       transition:
-        width 200ms cubic-bezier(0.4, 0, 0.2, 1),
-        background-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+        width 200ms var(--riff-carousel-ease),
+        background-color 200ms var(--riff-carousel-ease);
     }
     &[aria-current='true'] {
       width: 1.25rem;
@@ -133,7 +146,7 @@
       opacity: 1;
     }
     .riff-carousel-arrow:hover {
-      background-color: rgb(0 0 0 / 75%);
+      background-color: var(--color-muted, ButtonFace);
     }
     .riff-carousel-dot:not([aria-current='true']):hover::before {
       background-color: var(--color-foreground, CanvasText);
